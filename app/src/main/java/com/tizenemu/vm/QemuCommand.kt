@@ -9,8 +9,9 @@ object QemuCommand {
         require(rootDisk.isFile && rootDisk.canRead()) { "Guest root disk is missing or unreadable." }
         require(qemuPath.isFile && qemuPath.canExecute()) { "Android QEMU executable is missing or not executable." }
         require(config.architecture == GuestArchitecture.AARCH64 || config.architecture == GuestArchitecture.ARM)
-        val machine = if (config.architecture == GuestArchitecture.AARCH64) "virt" else "virt"
+        val machine = "virt"
         val cpu = if (config.architecture == GuestArchitecture.AARCH64) "cortex-a57" else "cortex-a15"
+        val diskFormat = if (rootDisk.extension.equals("qcow2", ignoreCase = true)) "qcow2" else "raw"
         val args = mutableListOf(
             qemuPath.absolutePath,
             "-machine", machine,
@@ -19,7 +20,7 @@ object QemuCommand {
             "-smp", config.cpuCores.toString(),
             "-m", config.memoryMiB.toString(),
             "-kernel", kernel.absolutePath,
-            "-drive", "file=${rootDisk.absolutePath},if=none,format=raw,id=guestdisk",
+            "-drive", "file=${rootDisk.absolutePath},if=none,format=$diskFormat,id=guestdisk",
             "-device", "virtio-blk-device,drive=guestdisk",
             "-netdev", buildString {
                 append("user,id=net0")

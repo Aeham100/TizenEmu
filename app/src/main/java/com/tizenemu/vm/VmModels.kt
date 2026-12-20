@@ -23,7 +23,10 @@ data class VmConfig(
         require(id.matches(Regex("[A-Za-z0-9_-]{1,64}")))
         require(memoryMiB in 256..16384)
         require(cpuCores in 1..16)
-        require(portForwards.all { it.hostPort > 1024 && it.guestPort in 1..65535 })
+        require(portForwards.all {
+            it.hostPort in 1025..65535 && it.guestPort in 1..65535 &&
+                it.protocol.lowercase() in setOf("tcp", "udp")
+        })
     }
 
     fun toJson(): JSONObject = JSONObject()

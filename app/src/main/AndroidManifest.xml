@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-    <application android:label="TizenEmu" android:theme="@style/AppTheme" android:allowBackup="true" android:supportsRtl="true" android:extractNativeLibs="true" android:localeConfig="@xml/locales_config">
+    <application android:label="TizenEmu" android:theme="@style/AppTheme" android:allowBackup="true" android:supportsRtl="true" android:extractNativeLibs="true" android:localeConfig="@xml/locales_config" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules">
         <service android:name="androidx.appcompat.app.AppLocalesMetadataHolderService" android:enabled="false" android:exported="false">
             <meta-data android:name="autoStoreLocales" android:value="true" />
         </service>

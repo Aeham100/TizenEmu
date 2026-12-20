@@ -23,6 +23,7 @@ class QemuCommandTest {
             assertTrue(net.contains("hostfwd=tcp::26101-:26101"))
             assertEquals(1, args.count { it == "-netdev" })
             assertTrue(args.contains("-display") && args[args.indexOf("-display") + 1] == "none")
+            assertTrue(args[args.indexOf("-drive") + 1].contains("format=raw"))
         } finally {
             root.deleteRecursively()
         }
