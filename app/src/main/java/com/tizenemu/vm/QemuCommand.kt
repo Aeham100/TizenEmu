@@ -27,7 +27,7 @@ object QemuCommand {
                 config.portForwards.forEach { forward ->
                     require(forward.protocol == "tcp" || forward.protocol == "udp") { "Unsupported forwarding protocol." }
                     require(forward.hostPort > 1024) { "Forwarded host ports must be above 1024." }
-                    append(",hostfwd=").append(forward.protocol).append("::").append(forward.hostPort).append("-:").append(forward.guestPort)
+                    append(",hostfwd=").append(forward.protocol.lowercase()).append("::").append(forward.hostPort).append("-:").append(forward.guestPort)
                 }
             },
             "-device", "virtio-net-device,netdev=net0",
