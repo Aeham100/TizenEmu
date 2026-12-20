@@ -8,7 +8,6 @@ import java.io.FileOutputStream
 import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.LinkOption
-import java.nio.file.Path
 import java.util.UUID
 import java.util.zip.GZIPInputStream
 
@@ -77,7 +76,7 @@ class TarGzImporter(private val resolver: ContentResolver, private val vmRoot: F
                         pendingPath = null
                         pendingLinkName = null
                         require(path.length <= MAX_PATH_LENGTH) { "Archive path is too long." }
-                        val relative = safeRelativePath(path)
+                        val relative = ArchivePathSafety.safeRelativePath(path)
                         val basePath = destination.toPath().toRealPath()
                         val entryPath = basePath.resolve(relative).normalize()
                         require(entryPath.startsWith(basePath)) { "Archive entry escapes its private image directory." }
@@ -99,14 +98,14 @@ class TarGzImporter(private val resolver: ContentResolver, private val vmRoot: F
                                     require(parent.toRealPath().startsWith(basePath)) { "Symlink parent escapes the image directory." }
                                 }
                                 require(!Files.exists(entryPath, LinkOption.NOFOLLOW_LINKS)) { "Duplicate archive path: $path" }
-                                val target = resolveGuestSymlink(basePath, entryPath, linkName)
+                                val target = ArchivePathSafety.resolveGuestSymlink(basePath, entryPath, linkName)
                                 Files.createSymbolicLink(entryPath, entryPath.parent.relativize(target))
                                 skipExactly(input, paddedSize(size))
                                 names += relative
                             }
                             '1' -> {
                                 require(linkName.isNotBlank()) { "Archive hardlink has no target." }
-                                val target = basePath.resolve(safeRelativePath(linkName)).normalize()
+                                val target = basePath.resolve(ArchivePathSafety.safeRelativePath(linkName)).normalize()
                                 require(target.startsWith(basePath) && target.toRealPath().startsWith(basePath) && Files.isRegularFile(target)) {
                                     "Archive hardlink target is missing or unsafe."
                                 }
@@ -155,21 +154,6 @@ class TarGzImporter(private val resolver: ContentResolver, private val vmRoot: F
         } finally {
             if (!completed) destination.deleteRecursively()
         }
-    }
-
-    private fun resolveGuestSymlink(base: Path, entry: Path, rawTarget: String): Path {
-        require(!rawTarget.contains('\u0000')) { "Invalid symlink target." }
-        val target = if (rawTarget.startsWith('/')) base.resolve(rawTarget.trimStart('/')).normalize()
-        else entry.parent.resolve(rawTarget).normalize()
-        require(target.startsWith(base)) { "Archive symlink escapes the image directory." }
-        return target
-    }
-
-    private fun safeRelativePath(raw: String): String {
-        require(raw.isNotBlank() && !raw.startsWith('/') && !Regex("^[A-Za-z]:").containsMatchIn(raw)) { "Unsafe absolute path in archive." }
-        val parts = raw.split('/').filter { it.isNotEmpty() && it != "." }
-        require(parts.isNotEmpty() && parts.none { it == ".." || it.indexOf('\u0000') >= 0 }) { "Unsafe path in archive." }
-        return parts.joinToString(File.separator)
     }
 
     private fun parseOctal(bytes: ByteArray, start: Int, length: Int): Long {
