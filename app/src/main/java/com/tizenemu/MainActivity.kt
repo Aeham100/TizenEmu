@@ -146,7 +146,7 @@ private fun TizenHome(
     var showLanguagePicker by remember { mutableStateOf(false) }
     Scaffold(
         topBar = { TopAppBar(title = { Text("TizenEmu", style = MaterialTheme.typography.headlineSmall) }, actions = { IconButton(onClick = { selected = 2; showLanguagePicker = true }) { Icon(Icons.Rounded.Settings, "Settings") } }) },
-        floatingActionButton = { ExtendedFloatingActionButton(onClick = onImport, enabled = !importing, icon = { Icon(Icons.Rounded.Add, null) }, text = { Text(if (importing) "Importing image" else "Import Tizen image") }) },
+        floatingActionButton = { ExtendedFloatingActionButton(onClick = { if (!importing) onImport() }, icon = { Icon(Icons.Rounded.Add, null) }, text = { Text(if (importing) "Importing image" else "Import Tizen image") }) },
         bottomBar = { NavigationBar { listOf("Library", "Files", "Settings").forEachIndexed { i, label -> NavigationBarItem(selected == i, { selected = i; if (i == 2) showLanguagePicker = true }, icon = { Icon(if (i == 1) Icons.Rounded.FolderOpen else Icons.Rounded.Computer, label) }, label = { Text(label) }) } } }
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
