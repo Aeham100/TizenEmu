@@ -27,6 +27,9 @@ data class VmConfig(
             it.hostPort in 1025..65535 && it.guestPort in 1..65535 &&
                 it.protocol.lowercase() in setOf("tcp", "udp")
         })
+        require(portForwards.map { it.protocol.lowercase() to it.hostPort }.distinct().size == portForwards.size) {
+            "Port forwarding rules cannot reuse the same protocol and host port."
+        }
     }
 
     fun toJson(): JSONObject = JSONObject()

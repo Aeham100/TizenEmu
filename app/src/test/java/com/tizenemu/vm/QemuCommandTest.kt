@@ -30,7 +30,14 @@ class QemuCommandTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun rejectsPrivilegedHostPort() {
+    fun rejectsLowHostPort() {
         VmConfig("test", "test", Profile.MOBILE, "/tmp", portForwards = listOf(PortForward(hostPort = 1024, guestPort = 26101)))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsDuplicateHostPortRule() {
+        VmConfig("test", "test", Profile.MOBILE, "/tmp", portForwards = listOf(
+            PortForward(hostPort = 26101, guestPort = 26101), PortForward(hostPort = 26101, guestPort = 26102)
+        ))
     }
 }
